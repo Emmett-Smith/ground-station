@@ -66,6 +66,7 @@ export function start({ port = 8420, flightsDir = join(ROOT, 'flights'), samples
     } catch (e) { if (res.headersSent) return res.destroy(); const mine = e instanceof UserError; if (!mine) console.error(e); send(res, mine ? 400 : e instanceof SyntaxError || e instanceof URIError ? 400 : 500, { error: mine ? e.message : e.message?.startsWith('No MAVLink') || e.message?.startsWith('This log') ? e.message : 'Something went wrong in the server. See its window for details.' }); }
   });
   async function api(req, res, p, q) {
+    if (!station.recorder && station.closing) await station.closing; // a flight that just ended must be fully on disk before it is read
     if (req.method === 'GET') {
       if (p === 'flights') return send(res, 200, station.flights());
       if (p === 'flight') return send(res, 200, station.flight(q.get('name')));

@@ -44,7 +44,7 @@ function row(m, i) {
 }
 
 // ---- simulator ----
-const FAIL = { gps: ['GPS signal lost', 'Navigation carries on from airspeed and drifts'], motor: ['Motor failure', 'The plane glides home; a quad loses one rotor'], link: ['Telemetry link lost', 'After 8 s the vehicle returns home by itself'], airspeed: ['Airspeed sensor failed', 'Speed is inferred from GPS instead'] };
+const FAIL = { gps: ['GPS signal lost', 'A plane carries on from airspeed and drifts; a quad lands'], motor: ['Motor failure', 'The plane glides home; a quad loses one rotor'], link: ['Telemetry link lost', 'After 8 s the vehicle returns home by itself'], airspeed: ['Airspeed sensor failed', 'Speed is inferred from GPS instead'] };
 function sim() {
   const s = S.snap?.source; if (!s) return []; if (s.kind !== 'sim') return [h('h2', {}, 'The simulator is off'), h('p', {}, s.kind === 'replay' ? 'A recorded flight is open.' : 'The app is listening for outside telemetry.'), h('button', { class: 'main', onclick: act(() => post('source', { kind: 'sim' })) }, 'Start the simulator')];
   const seg = (vals, cur, f) => h('div', { class: 'seg' }, vals.map(([v, t]) => h('button', { 'aria-pressed': String(v === cur), onclick: () => f(v) }, t))), swap = act(async (o) => { if (S.snap.v.armed && !(await confirmBox('End this flight?', 'The vehicle is in the air. Changing this starts again on the field. The recording so far is kept.', 'End flight'))) return; await post('source', { kind: 'sim', ...o }); });

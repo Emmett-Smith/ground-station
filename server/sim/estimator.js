@@ -32,9 +32,11 @@ export class NavFilter {
   gps(pos, vel, sigP, sigV) { this.n.update(0, pos[0], sigP); this.e.update(0, pos[1], sigP); this.d.update(0, pos[2], sigP * 2.5); this.n.update(1, vel[0], sigV); this.e.update(1, vel[1], sigV); this.d.update(1, vel[2], sigV * 1.5); }
   baro(d, s) { this.d.update(0, d, s); }
   velocity(vn, ve, s) { this.n.update(1, vn, s); this.e.update(1, ve, s); }
+  /** Grow the covariance for a constant velocity error sv (m/s) and a constant acceleration error sa (m/s2), t seconds in. */
+  unaided(t, dt, sv, sa) { for (const k of [this.n, this.e]) { k.P[0][0] += 2 * sv * sv * t * dt; if (!sv) k.P[1][1] += 2 * sa * sa * Math.min(t, 60) * dt; } }
   get pos() { return [this.n.x[0], this.e.x[0], this.d.x[0]]; }
   get vel() { return [this.n.x[1], this.e.x[1], this.d.x[1]]; }
   /** One-sigma horizontal position uncertainty, metres. */
-  get sigmaH() { return Math.sqrt(this.n.P[0][0] + this.e.P[0][0]); }
+  get sigmaH() { return Math.sqrt(this.n.P[0][0] + this.e.P[0][0] + 2.4); } // plus GPS wander, which averaging cannot remove
   get sigmaV() { return Math.sqrt(this.d.P[0][0]); }
 }

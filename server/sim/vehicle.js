@@ -28,7 +28,7 @@ export class SimVehicle {
 
   /** Put the vehicle back on the field with a full battery. Keeps mission and weather. */
   reset() {
-    this.r = rng(this.seed); this.armed = false; this.flying = false; this.mode = this.kind === 'plane' ? 'FBWA' : 'LOITER'; this.missionCurrent = 1; this.acc = 0; this.k = 0;
+    this.r = rng(this.seed); this.crashed = false; this.lostFor = 0; this.armed = false; this.flying = false; this.mode = this.kind === 'plane' ? 'FBWA' : 'LOITER'; this.missionCurrent = 1; this.acc = 0; this.k = 0;
     this.used = 0; this.current = 0.4; this.volts = 16.7; this.fail = { gps: false, link: false, motor: false, airspeed: false }; this.battLow = 0; this.lastGcs = this.t; this.gcsSeen = false; this.distFlown = 0;
     this.stick = { x: 0, y: 0, z: this.kind === 'plane' ? 0 : 0.5, r: 0 }; this.stickAt = -9; this.stickLive = false;
     this.gust = [0, 0, 0]; this.windNow = this.meanWind(); this.windEst = { speed: 0, from: this.wind.from, n: 0, e: 0 };
@@ -92,6 +92,9 @@ export class SimVehicle {
         for (let i = 0; i < 3; i++) this.gpsErr[i] += (-this.gpsErr[i] / 30) * 0.2 + r.n() * 0.12; // wandering error, 5 Hz
         this.nav.gps(b.pos.map((v, i) => v + this.gpsErr[i] * (i === 2 ? 1.6 : 1) + r.n() * 0.25), b.vel.map((v) => v + r.n() * 0.08), 1.0, 0.15);
       }
+      // Without GPS the errors are slow biases (wind estimate, tilt), not noise, so uncertainty has to grow with time.
+      this.lostFor = this.fail.gps && this.flying ? this.lostFor + dt : 0;
+      if (this.lostFor) this.nav.unaided(this.lostFor, dt, this.kind === 'plane' ? 0.9 : 0, 0.07);
       if (this.sk % 2 === 0) this.nav.baro(b.pos[2] + r.n() * 0.2, 0.4);
     }
     const vel = this.nav.vel, old = this.est, va = this.fail.airspeed ? (old?.va ?? 0) * 0.98 : Math.max(0, b.va + r.n() * 0.12), yaw = old?.yaw ?? 0;
@@ -116,7 +119,7 @@ export class SimVehicle {
     this.battLow = this.soc < 0.2 ? this.battLow + dt : 0;
     once('batt', this.battLow > 3, () => { this.text(3, 'Battery failsafe, returning home'); if (!['RTL', 'LAND'].includes(this.mode)) this.setMode('RTL', 'battery'); });
     once('gcs', this.gcsSeen && this.t - this.lastGcs > 8, () => { this.text(4, 'Ground station lost, returning home'); if (!['RTL', 'LAND'].includes(this.mode)) this.setMode('RTL', 'link loss'); });
-    once('gps', this.fail.gps, () => this.text(3, this.kind === 'plane' ? 'GPS lost, dead reckoning on airspeed' : 'GPS lost, position will drift'));
+    once('gps', this.fail.gps, () => { if (this.kind === 'plane') this.text(3, 'GPS lost, dead reckoning on airspeed'); else { this.text(3, 'GPS lost, landing here'); this.setMode('LAND', 'GPS lost'); } });
   }
 
   // ---- commands ----

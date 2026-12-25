@@ -79,11 +79,16 @@ export class PlanePilot extends Navigator {
 
   /** Plan the approach once: into wind, to a fix downwind of the field that clears the terrain. */
   planReturn() {
-    const v = this.v, hdg = v.windEst.speed > 1 ? v.windEst.from * D2R : v.fieldHeading, un = Math.cos(hdg), ue = Math.sin(hdg);
-    let alt = 32, d = 0;
-    for (let i = 0; i < 4; i++) { d = alt / (0.085 + 0.006 * v.windEst.speed); let need = Math.max(32, v.groundUp(-un * d, -ue * d) + 28);
-      for (let x = 140; x < d; x += 20) need = Math.max(need, (v.groundUp(-un * x, -ue * x) + 16) * d / x); // the whole glide path has to clear
-      alt = clamp(need, 32, 100); }
+    // The glide slope is fixed, so a heading either clears the terrain or it does not. Prefer into wind among those that do.
+    const v = this.v, W = v.windEst.speed, into = W > 1 ? v.windEst.from * D2R : v.fieldHeading; let best = null;
+    for (let k = 0; k < 24; k++) {
+      const off = k * Math.PI / 12, hdg = into + off, un = Math.cos(hdg), ue = Math.sin(hdg), slope = 0.085 + 0.006 * W * Math.cos(off); let alt = 32, d = alt / slope;
+      for (let i = 0; i < 4; i++) { alt = clamp(v.groundUp(-un * d, -ue * d) + 28, 32, 80); d = alt / slope; }
+      let short = Math.max(0, v.groundUp(-un * d, -ue * d) + 28 - alt); // metres of clearance missing at the worst point
+      for (let x = 140; x < d; x += 15) for (const side of [-15, 0, 15]) short = Math.max(short, v.groundUp(-un * x - ue * side, -ue * x + un * side) + Math.min(14, x * 0.045) - x * slope);
+      const cost = alt * 0.3 + short * 40 + W * (1 - Math.cos(off)) * 12; if (!best || cost < best.cost - 1) best = { cost, hdg, un, ue, alt, d };
+    }
+    const { hdg, un, ue, alt, d } = best;
     const r = 65, fix = { n: -un * d, e: -ue * d, alt }, c = { n: fix.n - ue * r, e: fix.e + un * r, alt, r };
     let high = 0; const p = this.here();
     for (let i = 0; i <= 40; i++) high = Math.max(high, v.groundUp(lerp(p.n, c.n, i / 40), lerp(p.e, c.e, i / 40)));
@@ -99,6 +104,8 @@ export class PlanePilot extends Navigator {
     this.engT = v.flying && this.thr > 0.5 && v.current < 1.5 ? this.engT + dt : 0;
     if (this.engT > 1.2 && !this.engineOut) { this.engineOut = true; v.text(2, 'Engine failure, gliding'); if (v.mode !== 'FBWA' && v.mode !== 'RTL') v.setMode('RTL', 'engine failure'); }
 
+    // stopped on the ground anywhere means the flight is over
+    if (v.flying && v.body.onGround && this.stage !== 'takeoff' && this.stage !== 'manual' && hyp(est.vel[0], est.vel[1]) < 1.2) { v.landed(); return; }
     if (this.stage === 'manual') {
       const s = v.stick; this.phiC = s.y * 50 * D2R; this.thC = s.x * (s.x > 0 ? 20 : 18) * D2R + 2 * D2R; this.thr = s.z;
       if (v.body.held && s.z > 0.15 && v.armed) { v.body.held = false; v.body.brake = 0; }
@@ -154,8 +161,10 @@ export class PlanePilot extends Navigator {
       const sink = est.vel[2], want = clamp(0.35 + agl * 0.42, 0.35, 1.8);
       this.phiC = clamp(0.8 * wrapPi(this.flareCourse - Math.atan2(est.vel[1], est.vel[0])), -0.12, 0.12); this.thr = 0;
       this.thC = clamp(this.thC + (0.10 * (sink - want) ) * dt * 4, -0.03, 0.16);
+      if (est.va < 10.5 && agl > 0.8 && !this.engineOut) { this.thr = 0.75; this.thC = Math.min(this.thC, 0.09); } // a lull left it slow and high: add power
       v.body.steer = clamp(2 * wrapPi(this.flareCourse - est.yaw) - 0.6 * est.w[2], -1, 1); this.targetAlt = 0;
-      if (v.body.onGround) { this.thC = 0; v.body.brake = 1; if (hyp(est.vel[0], est.vel[1]) < 1.2) v.landed(); }
+      if (v.body.onGround) { this.thC = -0.08; v.body.brake = clamp((10 - hyp(est.vel[0], est.vel[1])) / 6, 0.2, 1); // hold the nose down so a gust cannot lift it
+        if (hyp(est.vel[0], est.vel[1]) < 1.2) v.landed(); }
       return;
     }
     // keep making headway in strong wind; carry half the wind speed on approach, as pilots do
@@ -189,7 +198,9 @@ export class PlanePilot extends Navigator {
     const eT = this.thC - est.pitch; if (this.v.flying) this.iTheta = clamp(this.iTheta + eT * 5 * dt, -0.4, 0.4); else this.iTheta = 0;
     const da = k * (0.45 * wrapPi(this.phiC - est.roll) - 0.025 * p), de = -k * (1.1 * eT + this.iTheta - 0.04 * q);
     const rc = G / Math.max(8, est.va) * Math.sin(est.roll) * Math.cos(est.pitch), dr = k * 0.22 * (r - rc);
-    b.u = [da, de, dr + (this.stage === 'manual' ? -0.25 * this.v.stick.r : 0), this.thr];
+    // point down the runway just before the wheels touch
+    const straighten = this.stage === 'flare' && est.agl < 1 ? clamp(-1.1 * wrapPi(this.flareCourse - est.yaw), -0.35, 0.35) : 0;
+    b.u = [da, de, dr + straighten + (this.stage === 'manual' ? -0.25 * this.v.stick.r : 0), this.thr];
   }
 }
 
@@ -258,6 +269,7 @@ export class CopterPilot extends Navigator {
     const e = [0, 1, 2].map((i) => this.velC[i] - est.vel[i]);
     for (let i = 0; i < 3; i++) this.iV[i] = clamp(this.iV[i] + e[i] * (i < 2 ? 0.7 : 1.2) * dt, -4, 4);
     let aN = 2.1 * e[0] + this.iV[0], aE = 2.1 * e[1] + this.iV[1]; const aD = clamp(3.5 * e[2] + this.iV[2], -5, 5);
+    if (v.fail.gps) { aN = 0; aE = 0; this.iV[0] = 0; this.iV[1] = 0; } // no trustworthy velocity: stay level and drift with the wind
     const h = hyp(aN, aE), lim = 5.2; if (h > lim) { aN *= lim / h; aE *= lim / h; }
     const c = Math.cos(est.yaw), s = Math.sin(est.yaw), up = G - aD, th = Math.atan2(-(aN * c + aE * s), up), ph = Math.atan2((-aN * s + aE * c) * Math.cos(th), up);
     this.phiC = ph; this.thC = th;

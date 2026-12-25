@@ -69,7 +69,7 @@ function makeQuad() {
 export function render(canvas) {
   if (!V.ready || !S.terrain) return; const w = canvas.clientWidth, ht = canvas.clientHeight; if (!w || !ht) return; if (size[0] !== w || size[1] !== ht) { size = [w, ht]; R.setSize(w, ht, false); cam.aspect = w / ht; cam.updateProjectionMatrix(); }
   const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; const v = pose(); if (!v || v.lat === null || v.yaw === null) { cam.position.set(0, 60, 160); cam.lookAt(0, 0, 0); return R.render(scene, cam); }
-  if (craftKind !== v.kind) { if (craft) scene.remove(craft); craft = v.kind === 'quad' ? makeQuad() : makePlane(); craftKind = v.kind; scene.add(craft); }
+  if (craftKind !== v.kind) { if (craft) scene.remove(craft); craft = v.kind === 'quad' ? makeQuad() : makePlane(); craftKind = v.kind; scene.add(craft); V.dist = craftKind === 'quad' ? 5 : 9; }
   const p = xyz(v.lat, v.lon, v.alt - S.terrain.homeAlt + (v.kind === 'quad' ? 0.16 : 0.19)); if (!v.armed) p[1] = Math.max(p[1], (S.terrain.at(v.lat, v.lon) ?? 0) - S.terrain.homeAlt + (v.kind === 'quad' ? 0.16 : 0.19)); if (v.lat && v.armed && v.relAlt < 0.6) p[1] = Math.max(p[1], 0.17);
   craft.position.set(...p); craft.rotation.set(v.pitch * D2R, -v.yaw * D2R, -v.roll * D2R, 'YXZ'); const u = craft.userData, sv = v.servo; const strip = ground.getObjectByName('strip'); if (strip) strip.rotation.set(-Math.PI / 2, -(S.snap.source.wind?.from ?? 0) * D2R, 0);
   if (sv && v.kind !== 'quad') { const d = (x) => clamp((x - 1500) / 500, -1, 1) * 0.44; u.air.rotation.x = -d(sv[0]); u.ail.rotation.x = d(sv[0]); u.elev.rotation.x = d(sv[1]); u.rud.rotation.y = -d(sv[3]); const th = (sv[2] - 1000) / 1000; u.prop.rotation.z += th * 55 * dt * 6; u.disc.visible = th > 0.08; u.prop.visible = th < 0.5; } if (sv && v.kind === 'quad') u.props.forEach((q, i) => { q.rotation.y += (i < 2 ? 1 : -1) * (sv[i] - 1000) / 1000 * 200 * dt; });
@@ -79,4 +79,4 @@ export function render(canvas) {
   else { craft.visible = true; const a = -v.yaw * D2R + V.yaw, c = Math.cos(V.pitch); eye.set(p[0] + Math.sin(a) * V.dist * c, p[1] + Math.sin(V.pitch) * V.dist, p[2] + Math.cos(a) * V.dist * c); const k = snapCam ? 1 : 1 - Math.exp(-dt * 7); const off = cam.position.clone().sub(look), want = eye.clone().sub(new THREE.Vector3(...p)); off.lerp(want, k); look.set(...p); cam.position.copy(look).add(off.setLength(V.dist)); const la = S.terrain.frame.toLL(-cam.position.z, cam.position.x), g = (S.terrain.at(...la) ?? S.terrain.homeAlt) - S.terrain.homeAlt; cam.position.y = Math.max(cam.position.y, g + 0.6); cam.lookAt(look); cam.fov = 58; snapCam = false; }
   cam.updateProjectionMatrix(); R.render(scene, cam);
 }
-export const resetCam = () => { V.yaw = 0; V.pitch = 0.28; V.dist = 9; snapCam = true; };
+export const resetCam = () => { V.yaw = 0; V.pitch = 0.28; V.dist = craftKind === 'quad' ? 5 : 9; snapCam = true; };

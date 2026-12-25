@@ -23,7 +23,7 @@ export function h(tag, props = {}, ...kids) {
 }
 export const fmtTime = (s) => { s = Math.max(0, Math.round(s || 0)); const m = Math.floor(s / 60) % 60, hr = Math.floor(s / 3600); return `${hr ? hr + ':' + String(m).padStart(2, '0') : m}:${String(s % 60).padStart(2, '0')}`; };
 export const fmtDist = (m) => (m === null || m === undefined ? '–' : m >= 1000 ? `${(m / 1000).toFixed(2)} km` : `${Math.round(m)} m`);
-export const num = (v, d = 0, unit = '') => (v === null || v === undefined || Number.isNaN(v) ? '–' : `${v.toFixed(d)}${unit}`);
+export const num = (v, d = 0, unit = '') => (v === null || v === undefined || Number.isNaN(v) ? '–' : `${(v.toFixed(d) * 1 === 0 ? (0).toFixed(d) : v.toFixed(d))}${unit}`);
 
 /** Size a canvas to its box at device resolution (capped at 2x) and return a context in CSS pixels. */
 export function fit(c) { const r = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, ht = c.clientHeight; if (c.width !== Math.round(w * r) || c.height !== Math.round(ht * r)) { c.width = Math.round(w * r); c.height = Math.round(ht * r); } const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); return [g, w, ht]; }

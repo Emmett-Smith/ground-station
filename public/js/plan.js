@@ -25,7 +25,7 @@ const near = (a, b, e) => Math.abs((a ?? 0) - (b ?? 0)) < e;
 export function uploaded() { const v = S.vehicleMission; return P.items.length > 0 && v.length === P.items.length && P.items.every((m, i) => { const w = v[i]; return w.command === m.command && (!HAS_POSITION.has(m.command) || (near(m.lat, w.lat, 2e-7) && near(m.lon, w.lon, 2e-7))) && near(m.alt, w.alt, 0.01) && near(m.p1, w.p1, 0.01) && near(m.p2, w.p2, 0.01) && near(m.p3, w.p3, 0.01); }); }
 export const upload = () => post('mission', { items: P.items });
 
-export function surveyResult() { const s = P.survey; return s && s.polygon.length > 2 ? surveyGrid(s.polygon, { ...s, turnout: kind() === 'plane' ? 60 : 5 }) : null; }
+export function surveyResult() { const s = P.survey; return s && s.polygon.length > 2 ? surveyGrid(s.polygon, { ...s, turnout: kind() === 'plane' ? 60 : 5, turnDiameter: kind() === 'plane' ? 62 : 0 }) : null; }
 /** Turn the survey area into waypoints, each kept at the chosen height above the ground beneath it. */
 export function applySurvey() {
   const r = surveyResult(); if (!r?.points.length) return; const s = P.survey;

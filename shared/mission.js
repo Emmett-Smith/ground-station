@@ -102,7 +102,7 @@ export function estimate(items, home, { speed = 15 } = {}) {
  * Camera survey: parallel passes over a polygon.
  * camera: { hfov, vfov } in degrees; overlap fractions 0..0.95; altAgl above mean ground.
  */
-export function surveyGrid(polygon, { alt = 80, angle = 0, sideOverlap = 0.65, frontOverlap = 0.75, hfov = 64, vfov = 50, turnout = 30 } = {}) {
+export function surveyGrid(polygon, { alt = 80, angle = 0, sideOverlap = 0.65, frontOverlap = 0.75, hfov = 64, vfov = 50, turnout = 30, turnDiameter = 0 } = {}) {
   if (polygon.length < 3) return { points: [], spacing: 0, photos: 0, footprint: [0, 0] };
   const o = polygon[0], f = new LocalFrame(o.lat, o.lon), a = angle * D2R, ca = Math.cos(a), sa = Math.sin(a);
   // u runs along the passes (heading = angle), v across them
@@ -113,7 +113,11 @@ export function surveyGrid(polygon, { alt = 80, angle = 0, sideOverlap = 0.65, f
   const lines = Math.max(1, Math.ceil((v1 - v0) / spacing));
   if (lines > 200) return { points: [], spacing, photos: 0, footprint: [wide, tall], tooMany: lines };
   const pitch = (v1 - v0) / lines, points = []; let photos = 0, flip = false;
-  for (let i = 0; i < lines; i++) {
+  // A plane cannot turn into the next lane when lanes are closer than its turning circle, so it flies them interleaved: 1, 4, 2, 5, 3, 6.
+  const skip = Math.min(Math.ceil(turnDiameter / pitch) + 1, Math.ceil(lines / 2)), order = [];
+  if (pitch >= turnDiameter || skip < 2) for (let i = 0; i < lines; i++) order.push(i);
+  else for (let b = 0; b < lines; b += 2 * skip) for (let i = 0; i < skip; i++) for (const k of [b + i, b + i + skip]) if (k < lines) order.push(k);
+  for (const i of order) {
     const v = v0 + pitch * (i + 0.5), xs = [];
     for (let k = 0; k < P.length; k++) {
       const [ua, va] = P[k], [ub, vb] = P[(k + 1) % P.length];

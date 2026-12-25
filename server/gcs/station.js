@@ -138,7 +138,7 @@ export class Station {
     // write the plan first so the replay can draw it
     if (this.source?.kind === 'sim') for (const [seq, m] of this.state.mission) this.recorder.write(encode('MISSION_ITEM_INT', { target_system: 1, target_component: 1, seq, frame: seq ? 6 : 0, command: m.command, autocontinue: 1, param1: m.p1, param2: m.p2, param3: m.p3, param4: m.p4, x: m.lat * 1e7, y: m.lon * 1e7, z: m.alt }, { sysid: 255, compid: 190 }), this.source.epochMs());
   }
-  stopRecording() { const r = this.recorder; this.recorder = null; this.stopAt = null; return r ? r.close() : Promise.resolve(); }
+  stopRecording() { const r = this.recorder; this.recorder = null; this.stopAt = null; if (r) this.closing = r.close(); return this.closing ?? Promise.resolve(); }
   flightPath(name) {
     const b = basename(String(name)); if (b !== name || !/^[\w .()-]+\.tlog$/i.test(b)) throw new UserError('That is not a flight log name.');
     for (const d of [this.flightsDir, this.samplesDir]) if (d && existsSync(join(d, b))) return join(d, b);

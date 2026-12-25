@@ -54,7 +54,7 @@ export class Body {
       const N = Math.max(0, this.p.kGround * depth + this.p.cGround * v[2]);
       // friction: rolling along the wheels, gripping across them
       const h = Math.hypot(R[0], R[3]) || 1, fx = R[0] / h, fy = R[3] / h, vl = v[0] * fx + v[1] * fy, vs = -v[0] * fy + v[1] * fx;
-      const mu = gear ? this.p.rolling + (this.brake ? 0.35 : 0) : 0.6, muS = 0.7;
+      const mu = gear ? this.p.rolling + (this.brake && (cx < 0 || this.kind === 'quad') ? 0.35 * this.brake : 0) : 0.6, muS = gear && this.kind !== 'quad' ? 0.45 : 0.7; // small wheels slide on grass
       const fl = -N * mu * Math.tanh(vl / 0.15), fs = -N * muS * Math.tanh(vs / 0.25);
       const f = [fl * fx - fs * fy, fl * fy + fs * fx, -N];
       fw = [fw[0] + f[0], fw[1] + f[1], fw[2] + f[2]];
@@ -121,7 +121,7 @@ export class Plane extends Body {
 }
 
 export const QUAD = {
-  name: '450 quadcopter', mass: 1.4, J: [0.0125, 0.0125, 0.023], arm: 0.159, maxThrust: 8.6, torque: 0.016, propArea: 0.0507, eff: 0.6, lag: 0.045, drag: 0.055, dragLin: 0.12,
+  name: '450 quadcopter', mass: 1.4, J: [0.0125, 0.0125, 0.023], arm: 0.159, maxThrust: 8.6, torque: 0.016, propArea: 0.0507, eff: 0.6, lag: 0.045, drag: 0.022, dragLin: 0.12,
   restHeight: 0.16, kGround: 900, cGround: 28, rolling: 0.6, maxSink: 3.5, maxScrape: 2.5,
   contacts: [[0.14, 0.14, 0.16, true], [0.14, -0.14, 0.16, true], [-0.14, 0.14, 0.16, true], [-0.14, -0.14, 0.16, true], [0.23, 0.23, -0.03, false], [0.23, -0.23, -0.03, false], [-0.23, 0.23, -0.03, false], [-0.23, -0.23, -0.03, false]],
   cells: 4, capacity: 5, resistance: 0.02, idlePower: 6,
