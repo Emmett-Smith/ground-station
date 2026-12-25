@@ -1,0 +1,13 @@
+{
+  "name": "ground-station",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Drone and RC plane ground station with a built-in 6-DOF flight simulator. Local only; cannot transmit to real vehicles.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server/main.js",
+    "test": "node --test --test-concurrency=1 test/",
+    "demo-flight": "node scripts/make-demo-flight.js"
+  }
+}

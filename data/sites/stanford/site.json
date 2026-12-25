@@ -1,0 +1,50 @@
+{
+  "id": "stanford",
+  "name": "Stanford foothills",
+  "home": {
+    "lat": 37.4222,
+    "lon": -122.1757
+  },
+  "padRadius": 130,
+  "padBlend": 120,
+  "dem": {
+    "z": 14,
+    "x0": 2629,
+    "y0": 6351,
+    "tiles": 5,
+    "size": 1280,
+    "unit": 0.1
+  },
+  "imagery": {
+    "minZoom": 12,
+    "maxZoom": 16
+  },
+  "credit": "Imagery: USGS The National Map. Terrain: USGS 3DEP via AWS Terrain Tiles.",
+  "landmarks": [
+    {
+      "name": "Lake Lagunita",
+      "lat": 37.4226,
+      "lon": -122.1764
+    },
+    {
+      "name": "The Dish",
+      "lat": 37.4085,
+      "lon": -122.1795
+    },
+    {
+      "name": "Hoover Tower",
+      "lat": 37.4277,
+      "lon": -122.167
+    },
+    {
+      "name": "Stanford Stadium",
+      "lat": 37.4345,
+      "lon": -122.1611
+    },
+    {
+      "name": "SLAC",
+      "lat": 37.419,
+      "lon": -122.203
+    }
+  ]
+}

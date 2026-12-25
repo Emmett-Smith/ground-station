@@ -1,0 +1,35 @@
+{
+  "id": "colorado",
+  "name": "Garden of the Gods",
+  "home": {
+    "lat": 38.87486,
+    "lon": -104.86386
+  },
+  "padRadius": 130,
+  "padBlend": 120,
+  "dem": {
+    "z": 14,
+    "x0": 3417,
+    "y0": 6266,
+    "tiles": 5,
+    "size": 1280,
+    "unit": 0.1
+  },
+  "imagery": {
+    "minZoom": 12,
+    "maxZoom": 16
+  },
+  "credit": "Imagery: USGS The National Map. Terrain: USGS 3DEP via AWS Terrain Tiles.",
+  "landmarks": [
+    {
+      "name": "Garden of the Gods",
+      "lat": 38.8784,
+      "lon": -104.8698
+    },
+    {
+      "name": "Glen Eyrie",
+      "lat": 38.8917,
+      "lon": -104.885
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+node_modules/
+flights/*
+!flights/.gitkeep
+data/tile-cache/
+.DS_Store
+missions/
