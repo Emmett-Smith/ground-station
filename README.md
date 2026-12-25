@@ -4,6 +4,12 @@ A ground station for drones and RC planes, with a built-in flight simulator, so 
 
 **Start:** double-click `Start Ground Station.command`, or run `npm start` and open http://127.0.0.1:8420. Needs Node 20 or newer, nothing to install, works offline. Then press **Fly the mission**.
 
+![Flying a mission over the terrain chart](screenshots/chart.png)
+
+| Satellite | 3D chase view |
+| --- | --- |
+| ![Satellite map](screenshots/satellite.png) | ![3D view](screenshots/3d.png) |
+
 ## What it does
 
 - **Map:** a contour chart drawn from real terrain, USGS satellite imagery, or a 3D view (chase, cockpit, from the field). Bundled sites: Stanford foothills and Garden of the Gods.
@@ -34,3 +40,11 @@ The simulated vehicle speaks real MAVLink bytes, so the ground station decodes i
 **Tests:** `npm test`. The codec is compared byte for byte with the official pymavlink library.
 
 **Another site:** `node scripts/fetch-site.js <id> "<name>" <lat> <lon>` downloads terrain and US imagery (about 20 MB). Pick a flat field.
+
+## Credits
+
+- Imagery: USGS The National Map, public domain. Terrain: USGS 3DEP via [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/).
+- Message definitions: [MAVLink](https://mavlink.io) and ArduPilot dialects, exported with pymavlink.
+- [three.js](https://threejs.org) (MIT) and the B612 typeface (SIL OFL); licenses sit beside the files.
+
+A learning project, tested only against its own simulator and the codec fixtures, never with a real aircraft. Built with AI assistance.
