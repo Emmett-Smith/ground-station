@@ -75,10 +75,13 @@ export function draw(c) {
   g.beginPath(); g.arc(...hp, 11, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); g.fillStyle = INK; g.font = F(12, 1); g.textAlign = 'center'; g.fillText('H', hp[0], hp[1] + 1);
   // waypoints
   const live = s?.v.armed && (ro || same) ? (s.v.missionSeq ?? 0) - 1 : -1;
+  const placed = [];
   items.forEach((m, i) => {
     if (!HAS_POSITION.has(m.command)) return; const [x, y] = px(m), sel = !ro && i === P.sel, act2 = i === live && s.v.mode === 'Auto'; if (x < -200 || y < -200 || x > W + 200 || y > H + 200) return;
+    if (!sel && !act2 && placed.some(([a, b]) => Math.hypot(a - x, b - y) < 25)) { g.beginPath(); g.arc(x, y, 4, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = ROUTE; g.lineWidth = 2; g.stroke(); return; } // no room for a number
+    placed.push([x, y]);
     if ([CMD.LOITER_TURNS, CMD.LOITER_TIME, CMD.LOITER_UNLIM].includes(m.command)) { g.beginPath(); g.arc(x, y, Math.max(2, Math.abs(m.p3 || (kind() === 'plane' ? 60 : 20)) / mpp), 0, 7); g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke(); g.strokeStyle = ROUTE; g.lineWidth = 2.5; g.stroke(); }
-    const r = sel || (hover?.type === 'wp' && hover.i === i) ? 13 : 11; g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = act2 || sel ? ROUTE : '#fff'; g.fill(); g.strokeStyle = act2 || sel ? '#fff' : ROUTE; g.lineWidth = 2.5; g.stroke(); g.fillStyle = act2 || sel ? '#fff' : ROUTE; g.font = F(11.5, 1); g.textAlign = 'center'; g.fillText(i + 1, x, y + 1); if (items.length < 60 || sel) { g.font = F(11); g.textAlign = 'left'; halo(g, m.command === CMD.LAND ? 'Land' : `${Math.round(m.alt)} m`, x + r + 4, y + 1); }
+    const r = sel || (hover?.type === 'wp' && hover.i === i) ? 13 : 11; g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = act2 || sel ? ROUTE : '#fff'; g.fill(); g.strokeStyle = act2 || sel ? '#fff' : ROUTE; g.lineWidth = 2.5; g.stroke(); g.fillStyle = act2 || sel ? '#fff' : ROUTE; g.font = F(11.5, 1); g.textAlign = 'center'; g.fillText(i + 1, x, y + 1); if (items.length < 16 || sel) { g.font = F(11); g.textAlign = 'left'; halo(g, m.command === CMD.LAND ? 'Land' : `${Math.round(m.alt)} m`, x + r + 4, y + 1); }
   });
   // simulator truth beside the estimate, when they part
   const tr = s?.source.truth; if (tr && v?.lat !== null && v) { const gap = distance(tr, v), sig = v.hacc ?? tr.sigma; if (sig / mpp > 9 && s.v.armed) { g.beginPath(); g.arc(...px(v), sig * 2 / mpp, 0, 7); g.fillStyle = 'rgba(224,154,0,.2)'; g.fill(); g.strokeStyle = '#b57a00'; g.lineWidth = 1.5; g.stroke(); } if (gap / mpp > 14 && s.v.armed) { const [x, y] = px(tr); line(g, [px(v), [x, y]], '#b57a00', 1.5, [4, 4]); g.save(); g.translate(x, y); g.rotate((v.yaw ?? 0) * D2R); planeShape(g, 0.9); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill(); g.strokeStyle = '#7a5200'; g.lineWidth = 1.5; g.stroke(); g.restore(); g.font = F(11); g.textAlign = 'left'; halo(g, `True position, ${fmtDist(gap)} off`, x + 20, y); } }
