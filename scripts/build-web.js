@@ -1,0 +1,9 @@
+// npm run build-web   Rebuilds web/ from the app and the server. The script in package.json installs esbuild and buffer first.
+import { build } from 'esbuild'; import { readFileSync, writeFileSync, readdirSync } from 'node:fs'; import { relative } from 'node:path';
+const root = new URL('..', import.meta.url).pathname, sites = readdirSync(`${root}data/sites`), tiles = [];
+for (const s of sites) for (const z of readdirSync(`${root}data/sites/${s}/img`)) for (const f of readdirSync(`${root}data/sites/${s}/img/${z}`)) tiles.push([`${z}/${f.replace('.jpg', '').replace('-', '/')}`, s]);
+const files = ['server/mavlink/dialect.json', ...sites.flatMap((s) => [`data/sites/${s}/site.json`, `data/sites/${s}/dem.bin`]), ...readdirSync(`${root}samples`).filter((f) => f.endsWith('.tlog')).map((f) => `samples/${f}`)];
+await build({ entryPoints: [`${root}web/worker.js`], outfile: `${root}web/engine.js`, bundle: true, format: 'iife', minify: true, define: { FILES: JSON.stringify(files) }, alias: Object.fromEntries(['fs', 'http', 'dgram', 'path'].map((n) => [`node:${n}`, `${root}web/shims/${n}.js`])),
+  plugins: [{ name: 'paths', setup(b) { b.onLoad({ filter: /\/server\/.*\.js$/ }, (a) => ({ contents: readFileSync(a.path, 'utf8').replaceAll('import.meta.url', JSON.stringify('file:///app/' + relative(root, a.path))) })); } }] });
+writeFileSync(`${root}web/site.js`, readFileSync(`${root}web/boot.js`, 'utf8').replace('new Map(TILES)', `new Map(${JSON.stringify(tiles)})`));
+writeFileSync(`${root}web/index.html`, readFileSync(`${root}public/index.html`, 'utf8').replace('/app.css', '../public/app.css').replace(/<script type="importmap">.*<\/script>/, '<script type="importmap">{"imports":{"three":"../public/vendor/three.module.js","/shared/":"../shared/"}}</script>\n<script src="site.js"></script>').replace('/js/main.js', '../public/js/main.js'));

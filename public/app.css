@@ -1,5 +1,5 @@
-@font-face { font-family: B612; src: url(/fonts/B612-Regular.ttf); font-weight: 400; font-display: block; }
-@font-face { font-family: B612; src: url(/fonts/B612-Bold.ttf); font-weight: 700; font-display: block; }
+@font-face { font-family: B612; src: url(fonts/B612-Regular.ttf); font-weight: 400; font-display: block; }
+@font-face { font-family: B612; src: url(fonts/B612-Bold.ttf); font-weight: 700; font-display: block; }
 :root {
   --panel: #2a7473; --panel-deep: #1d5453; --panel-line: #4b9492; --on-panel: #f2fbfa; --on-panel-soft: #c4e2e0;
   --paper: #f5f8f8; --sheet: #ffffff; --ink: #10222e; --soft: #4d616c; --line: #ccd7da; --hover: #e6eeef;

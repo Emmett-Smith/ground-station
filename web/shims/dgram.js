@@ -1,0 +1,1 @@
+export function createSocket() { const on = {}; return { on(e, f) { on[e] = f; }, bind() { setTimeout(() => on.error?.({ message: 'Listening for telemetry needs the version that runs on your computer.' }), 0); }, close() {} }; }

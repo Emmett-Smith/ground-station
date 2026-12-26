@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ground Station</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232a7473'/><path d='M16 4l2 9 11 6v3l-11-3-1 6 3 2v1l-4-1-4 1v-1l3-2-1-6-11 3v-3l11-6z' fill='white'/></svg>">
+<link rel="stylesheet" href="../public/app.css">
+<script type="importmap">{"imports":{"three":"../public/vendor/three.module.js","/shared/":"../shared/"}}</script>
+<script src="site.js"></script>
+</head>
+<body>
+<header class="bar">
+  <h1>Ground Station</h1>
+  <button id="source" class="source" title="Choose where telemetry comes from"></button>
+  <div id="status" class="status" role="status"></div>
+  <div id="clock" class="clock"></div>
+</header>
+<main class="deck">
+  <section class="panel" aria-label="Flight instruments">
+    <canvas id="pfd" width="348" height="312" aria-label="Artificial horizon with speed, altitude and heading"></canvas>
+    <div class="cluster">
+      <canvas id="compass" width="168" height="168" aria-label="Compass with wind and home direction"></canvas>
+      <dl id="gauges" class="gauges"></dl>
+    </div>
+    <div id="actions" class="actions"></div>
+    <div id="hand" class="hand"></div>
+  </section>
+  <section class="centre">
+    <div class="stage" id="stage">
+      <canvas id="map" tabindex="0" aria-label="Map"></canvas>
+      <canvas id="view3d" hidden aria-label="3D view"></canvas>
+      <div class="views seg" id="views"></div>
+      <div class="maptools" id="maptools"></div>
+      <div class="banner" id="banner" aria-live="assertive"></div>
+      <div class="hint" id="hint"></div>
+      <div class="credit" id="credit"></div>
+    </div>
+    <div class="strip" id="strip"></div>
+  </section>
+  <aside class="side">
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+    <div class="page" id="page"></div>
+  </aside>
+</main>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<dialog id="dialog"></dialog>
+<script type="module" src="../public/js/main.js"></script>
+</body>
+</html>

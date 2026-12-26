@@ -1,14 +1,25 @@
 # Ground Station
 
+**[Try it in your browser](https://emmett-smith.github.io/ground-station/web/)**. Nothing to install. Press **Fly the mission**.
+
 A ground station for drones and RC planes, with a built-in flight simulator, so everything works with no hardware.
 
-**Start:** double-click `Start Ground Station.command`, or run `npm start` and open http://127.0.0.1:8420. Needs Node 20 or newer, nothing to install, works offline. Then press **Fly the mission**.
+**On your computer:** double-click `Start Ground Station.command`, or run `npm start` and open http://127.0.0.1:8420. Needs Node 20 or newer, nothing to install, works offline. Then press **Fly the mission**.
 
 ![Flying a mission over the terrain chart](screenshots/chart.png)
 
 | Satellite | 3D chase view |
 | --- | --- |
 | ![Satellite map](screenshots/satellite.png) | ![3D view](screenshots/3d.png) |
+
+
+## The website version
+
+The same server code runs inside the browser tab instead of on your computer, so the simulator, telemetry, alerts, flight logs and replay all work. Two differences: flights you record disappear when you close the page (export them first), and it can't listen for telemetry from other programs.
+
+Everything you see fly is simulated and computed live. The terrain heights and satellite images are real, saved from USGS.
+
+After changing the app or the server, rebuild with `npm run build-web`.
 
 ## What it does
 

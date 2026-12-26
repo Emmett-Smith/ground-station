@@ -4,10 +4,13 @@
   "private": true,
   "description": "Drone and RC plane ground station with a built-in 6-DOF flight simulator. Local only; cannot transmit to real vehicles.",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server/main.js",
     "test": "node --test --test-concurrency=1 test/*.test.js",
-    "demo-flight": "node scripts/make-demo-flight.js"
+    "demo-flight": "node scripts/make-demo-flight.js",
+    "build-web": "npm install --no-save esbuild buffer && node scripts/build-web.js"
   }
 }
